@@ -89,6 +89,7 @@
         /* 任务列表容器 */
         .task-list {
             list-style: none;
+            position: relative;
         }
 
         /* 单个任务项 */
@@ -100,13 +101,66 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+            position: relative;
+        }
+
+        /* 完成任务的移动动画 - 平滑移动到目标位置 */
+        .task-item.completing {
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                        background 0.3s,
+                        box-shadow 0.3s;
+            z-index: 10;
+            background: #4a4a62 !important;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        /* 删除任务的移动动画 - 淡出并移动 */
+        .task-item.deleting {
+            transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1), 
+                        opacity 0.5s,
+                        scale 0.5s,
+                        background 0.3s,
+                        box-shadow 0.3s;
+            opacity: 0.5;
+            scale: 0.92;
+            z-index: 10;
+            background: #3a2a2a !important;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
         }
 
         .task-item:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
             background: #424258;
+        }
+
+        /* 已完成任务项的样式 - 背景更暗,区分未完成任务 */
+        .task-item.completed-task {
+            background: #2a2a3e;
+            opacity: 0.8;
+        }
+
+        .task-item.completed-task:hover {
+            background: #32324a;
+        }
+
+        /* 已删除任务项的样式 - 明显区分未删除任务 */
+        .task-item.deleted-task {
+            background: #1a1a28;
+            opacity: 0.5;
+            border: 2px dashed #4a4a62;
+        }
+
+        .task-item.deleted-task:hover {
+            background: #1f1f32;
+            opacity: 0.6;
+        }
+
+        /* 已删除任务的文本样式 */
+        .task-text.deleted {
+            text-decoration: line-through;
+            color: #555;
         }
 
         /* 任务文本 */
@@ -162,6 +216,22 @@
             background: #dc2626;
         }
 
+        /* 恢复按钮 */
+        .restore-btn {
+            padding: 6px 14px;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .restore-btn:hover {
+            background: #d97706;
+        }
+
         /* 响应式设计 - 手机端适配 */
         @media (max-width: 375px) {
             .container {
@@ -207,32 +277,7 @@
 
         <!-- 任务列表 -->
         <ul class="task-list">
-            <!-- 示例任务 1 -->
-            <li class="task-item">
-                <span class="task-text">完成项目报告</span>
-                <div class="task-buttons">
-                    <button class="complete-btn">完成</button>
-                    <button class="delete-btn">删除</button>
-                </div>
-            </li>
-
-            <!-- 示例任务 2 -->
-            <li class="task-item">
-                <span class="task-text">买牛奶</span>
-                <div class="task-buttons">
-                    <button class="complete-btn">完成</button>
-                    <button class="delete-btn">删除</button>
-                </div>
-            </li>
-
-            <!-- 示例任务 3 -->
-            <li class="task-item">
-                <span class="task-text">给妈妈打电话</span>
-                <div class="task-buttons">
-                    <button class="complete-btn">完成</button>
-                    <button class="delete-btn">删除</button>
-                </div>
-            </li>
+            <!-- 任务列表为空，用户可以自己添加任务 -->
         </ul>
     </div>
 n    <!-- JavaScript 代码 -->
@@ -242,42 +287,19 @@ n    <!-- JavaScript 代码 -->
         const addBtn = document.querySelector('.add-btn');  // 添加按钮
         const taskList = document.querySelector('.task-list');  // 任务列表容器
 
-        // 2. 页面加载时，给已有的任务绑定删除事件
-        function bindExistingTasks() {
-            // 获取所有已存在的任务项
-            const existingTasks = document.querySelectorAll('.task-item');
-            
-            // 遍历每个任务，给删除按钮绑定点击事件
-            existingTasks.forEach(function(taskItem) {
-                const deleteBtn = taskItem.querySelector('.delete-btn');
-                deleteBtn.addEventListener('click', function() {
-                    deleteTask(taskItem);  // 点击删除按钮时，删除这个任务
-                });
-
-                // 给完成按钮绑定点击事件
-                const completeBtn = taskItem.querySelector('.complete-btn');
-                completeBtn.addEventListener('click', function() {
-                    toggleComplete(taskItem);  // 点击完成按钮时，切换完成状态
-                });
-            });
-        }
-
-        // 调用函数，给页面上已有的3条示例任务绑定删除功能
-        bindExistingTasks();
-
-        // 3. 给"添加"按钮绑定点击事件
+       // 2. 给"添加"按钮绑定点击事件
         addBtn.addEventListener('click', function() {
             addTask();  // 点击按钮时，执行添加任务的函数
         });
 
-        // 4. 支持按回车键添加任务(提升用户体验)
+        // 3. 支持按回车键添加任务(提升用户体验)
         taskInput.addEventListener('keypress', function(event) {
             if (event.key === 'Enter') {  // 如果按下的是回车键
                 addTask();  // 执行添加任务的函数
             }
         });
 
-        // 5. 添加任务的核心函数
+        // 4. 添加任务的核心函数
         function addTask() {
             // 获取输入框的内容，并去除前后空格
             const taskText = taskInput.value.trim();
@@ -298,6 +320,7 @@ n    <!-- JavaScript 代码 -->
                 <div class="task-buttons">
                     <button class="complete-btn">完成</button>
                     <button class="delete-btn">删除</button>
+                    <button class="restore-btn" style="display:none;">恢复</button>
                 </div>
             `;
 
@@ -313,8 +336,14 @@ n    <!-- JavaScript 代码 -->
                 toggleComplete(taskItem);  // 点击完成按钮时，切换完成状态
             });
 
-            // 把新任务添加到任务列表中
-            taskList.appendChild(taskItem);
+            // 给新任务的"恢复"按钮绑定点击事件
+            const restoreBtn = taskItem.querySelector('.restore-btn');
+            restoreBtn.addEventListener('click', function() {
+                restoreTask(taskItem);  // 点击恢复按钮时，恢复任务
+            });
+
+            // 把新任务添加到任务列表的第一行（最顶部）
+            taskList.insertBefore(taskItem, taskList.firstChild);
 
             // 清空输入框
             taskInput.value = '';
@@ -323,28 +352,126 @@ n    <!-- JavaScript 代码 -->
             taskInput.focus();
         }
 
-        // 6. 删除任务的函数
+        // 5. 删除任务的函数（软删除，不真正移除）
         function deleteTask(taskItem) {
-            // 从任务列表中移除这个任务项
-            taskList.removeChild(taskItem);
+            // 获取任务当前位置
+            const startRect = taskItem.getBoundingClientRect();
+            
+            // 先临时移动到底部获取目标位置
+            taskList.appendChild(taskItem);
+            const endRect = taskItem.getBoundingClientRect();
+            
+            // 计算需要移动的距离
+            const deltaY = startRect.top - endRect.top;
+            
+            // 设置初始位置（回到原来的视觉位置）
+            taskItem.style.transform = `translateY(${deltaY}px)`;
+            taskItem.classList.add('deleting');
+            
+            // 使用 requestAnimationFrame 确保动画触发
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() {
+                    // 执行移动动画（移动到新位置）
+                    taskItem.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // 等待动画结束后应用删除样式
+            setTimeout(function() {
+                const taskText = taskItem.querySelector('.task-text');
+                const completeBtn = taskItem.querySelector('.complete-btn');
+                const deleteBtn = taskItem.querySelector('.delete-btn');
+                const restoreBtn = taskItem.querySelector('.restore-btn');
+                
+                // 清除transform，应用删除样式
+                taskItem.style.transform = '';
+                taskItem.classList.remove('deleting');
+                taskItem.classList.add('deleted-task');
+                taskText.classList.add('deleted');
+                
+                // 隐藏完成和删除按钮，显示恢复按钮
+                completeBtn.style.display = 'none';
+                deleteBtn.style.display = 'none';
+                restoreBtn.style.display = 'inline-block';
+            }, 600);  // 动画时长600毫秒
+        }
+
+        // 6. 恢复已删除任务的函数
+        function restoreTask(taskItem) {
+            // 获取任务文本元素和按钮
+            const taskText = taskItem.querySelector('.task-text');
+            const completeBtn = taskItem.querySelector('.complete-btn');
+            const deleteBtn = taskItem.querySelector('.delete-btn');
+            const restoreBtn = taskItem.querySelector('.restore-btn');
+
+            // 移除删除样式
+            taskItem.classList.remove('deleted-task');
+            taskText.classList.remove('deleted');
+
+            // 显示完成和删除按钮，隐藏恢复按钮
+            completeBtn.style.display = 'inline-block';
+            deleteBtn.style.display = 'inline-block';
+            restoreBtn.style.display = 'none';
+
+            // 把恢复的任务移到列表顶部
+            taskList.insertBefore(taskItem, taskList.firstChild);
         }
 
         // 7. 切换任务完成状态的函数
         function toggleComplete(taskItem) {
-            // 获取任务文本元素
             const taskText = taskItem.querySelector('.task-text');
-            // 获取完成按钮
             const completeBtn = taskItem.querySelector('.complete-btn');
 
-            // 检查任务是否已完成（通过检查是否有 completed 类名）
+            // 检查任务是否已完成
             if (taskText.classList.contains('completed')) {
                 // 如果已完成，则取消完成状态
-                taskText.classList.remove('completed');  // 移除完成样式
-                completeBtn.textContent = '完成';  // 按钮文字改回"完成"
+                taskText.classList.remove('completed');
+                taskItem.classList.remove('completed-task');
+                completeBtn.textContent = '完成';
+                
+                // 把任务移回列表顶部
+                taskList.insertBefore(taskItem, taskList.firstChild);
             } else {
-                // 如果未完成，则标记为已完成
-                taskText.classList.add('completed');  // 添加完成样式（删除线+灰色）
-                completeBtn.textContent = '取消';  // 按钮文字改为"取消"
+                // 获取任务当前位置
+                const startRect = taskItem.getBoundingClientRect();
+                
+                // 找到目标位置（在已删除任务之前，或列表底部）
+                const firstDeletedTask = taskList.querySelector('.deleted-task');
+                if (firstDeletedTask) {
+                    taskList.insertBefore(taskItem, firstDeletedTask);
+                } else {
+                    taskList.appendChild(taskItem);
+                }
+                
+                // 获取目标位置
+                const endRect = taskItem.getBoundingClientRect();
+                
+                // 计算需要移动的距离
+                const deltaY = startRect.top - endRect.top;
+                
+                // 设置初始位置（回到原来的视觉位置）
+                taskItem.style.transform = `translateY(${deltaY}px)`;
+                taskItem.classList.add('completing');
+                
+                // 使用 requestAnimationFrame 确保动画触发
+                requestAnimationFrame(function() {
+                    requestAnimationFrame(function() {
+                        // 执行移动动画（移动到新位置）
+                        taskItem.style.transform = 'translateY(0)';
+                    });
+                });
+                
+                // 等待动画结束后应用完成样式
+                setTimeout(function() {
+                    // 清除transform和动画类
+                    taskItem.style.transform = '';
+                    taskItem.classList.remove('completing');
+                    
+                    // 应用完成样式
+                    taskText.classList.add('completed');
+                    taskItem.classList.add('completed-task');
+                    completeBtn.textContent = '打开';
+                }, 600);  // 动画时长600毫秒
             }
         }
     </script>
