@@ -280,47 +280,83 @@
             <!-- 任务列表为空，用户可以自己添加任务 -->
         </ul>
     </div>
-n    <!-- JavaScript 代码 -->
+n   <!-- JavaScript 代码 -->
     <script>
         // 1. 获取页面元素（通过 class 名称找到对应的 HTML 元素）
         const taskInput = document.querySelector('.task-input');  // 输入框
         const addBtn = document.querySelector('.add-btn');  // 添加按钮
         const taskList = document.querySelector('.task-list');  // 任务列表容器
 
-       // 2. 给"添加"按钮绑定点击事件
-        addBtn.addEventListener('click', function() {
-            addTask();  // 点击按钮时，执行添加任务的函数
-        });
-
-        // 3. 支持按回车键添加任务(提升用户体验)
-        taskInput.addEventListener('keypress', function(event) {
-            if (event.key === 'Enter') {  // 如果按下的是回车键
-                addTask();  // 执行添加任务的函数
+        // ===== localStorage 数据持久化功能 =====
+        
+        // 从 localStorage 读取任务列表
+        function loadTasks() {
+            // 从 localStorage 中读取数据，key 名为 "todoList"
+            const savedTasks = localStorage.getItem('todoList');
+            
+            // 如果有保存的数据
+            if (savedTasks) {
+                // 将 JSON 字符串转换为 JavaScript 数组对象
+                const tasks = JSON.parse(savedTasks);
+                
+                // 遍历数组，为每个任务创建 HTML 元素
+                tasks.forEach(function(task) {
+                    createTaskElement(task.text, task.completed, task.deleted);
+                });
             }
-        });
-
-        // 4. 添加任务的核心函数
-        function addTask() {
-            // 获取输入框的内容，并去除前后空格
-            const taskText = taskInput.value.trim();
-
-            // 检查输入是否为空
-            if (taskText === '') {
-                alert('请输入任务内容！');  // 提示用户
-                return;  // 终止函数，不继续执行
-            }
-
+            // 如果没有保存的数据（第一次使用），不做任何操作，显示空列表
+        }
+        
+        // 保存任务列表到 localStorage
+        function saveTasks() {
+            // 创建一个空数组，用于存储所有任务
+            const tasks = [];
+            
+            // 获取页面上所有的任务项
+            const taskItems = taskList.querySelectorAll('.task-item');
+            
+            // 遍历每个任务项，提取数据
+            taskItems.forEach(function(taskItem) {
+                const taskText = taskItem.querySelector('.task-text');
+                
+                // 将每个任务的数据保存为对象
+                const task = {
+                    text: taskText.textContent,  // 任务内容
+                    completed: taskText.classList.contains('completed'),  // 是否完成
+                    deleted: taskText.classList.contains('deleted')  // 是否删除
+                };
+                
+                // 添加到数组中
+                tasks.push(task);
+            });
+            
+            // 将数组转换为 JSON 字符串，保存到 localStorage
+            localStorage.setItem('todoList', JSON.stringify(tasks));
+        }
+        
+        // 创建任务元素的通用函数（用于添加新任务和加载已保存的任务）
+        function createTaskElement(taskText, isCompleted = false, isDeleted = false) {
             // 创建新的任务项（li 元素）
             const taskItem = document.createElement('li');
             taskItem.className = 'task-item';  // 设置 CSS 类名
+            
+            // 如果任务已完成，添加完成样式
+            if (isCompleted) {
+                taskItem.classList.add('completed-task');
+            }
+            
+            // 如果任务已删除，添加删除样式
+            if (isDeleted) {
+                taskItem.classList.add('deleted-task');
+            }
 
             // 设置任务项的 HTML 内容
             taskItem.innerHTML = `
-                <span class="task-text">${taskText}</span>
+                <span class="task-text ${isCompleted ? 'completed' : ''} ${isDeleted ? 'deleted' : ''}">${taskText}</span>
                 <div class="task-buttons">
-                    <button class="complete-btn">完成</button>
-                    <button class="delete-btn">删除</button>
-                    <button class="restore-btn" style="display:none;">恢复</button>
+                    <button class="complete-btn" ${isDeleted ? 'style="display:none;"' : ''}>${isCompleted ? '打开' : '完成'}</button>
+                    <button class="delete-btn" ${isDeleted ? 'style="display:none;"' : ''}>删除</button>
+                    <button class="restore-btn" ${isDeleted ? '' : 'style="display:none;"'}>恢复</button>
                 </div>
             `;
 
@@ -342,7 +378,44 @@ n    <!-- JavaScript 代码 -->
                 restoreTask(taskItem);  // 点击恢复按钮时，恢复任务
             });
 
-            // 把新任务添加到任务列表的第一行（最顶部）
+            // 把新任务添加到任务列表
+            taskList.appendChild(taskItem);
+            
+            return taskItem;
+        }
+
+        // 2. 页面加载时，自动从 localStorage 读取并恢复任务
+        window.addEventListener('load', function() {
+            loadTasks();  // 调用读取任务的函数
+        });
+
+        // 3. 给"添加"按钮绑定点击事件
+        addBtn.addEventListener('click', function() {
+            addTask();  // 点击按钮时，执行添加任务的函数
+        });
+
+        // 4. 支持按回车键添加任务(提升用户体验)
+        taskInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {  // 如果按下的是回车键
+                addTask();  // 执行添加任务的函数
+            }
+        });
+
+         // 5. 添加任务的核心函数
+        function addTask() {
+            // 获取输入框的内容，并去除前后空格
+            const taskText = taskInput.value.trim();
+
+            // 检查输入是否为空
+            if (taskText === '') {
+                alert('请输入任务内容！');  // 提示用户
+                return;  // 终止函数，不继续执行
+            }
+
+            // 使用通用函数创建任务元素
+            const taskItem = createTaskElement(taskText, false, false);
+            
+            // 把新任务移到任务列表的第一行（最顶部）
             taskList.insertBefore(taskItem, taskList.firstChild);
 
             // 清空输入框
@@ -350,9 +423,12 @@ n    <!-- JavaScript 代码 -->
 
             // 让输入框重新获得焦点，方便继续输入
             taskInput.focus();
+            
+            // ⭐ 重要：保存到 localStorage
+            saveTasks();
         }
 
-        // 5. 删除任务的函数（软删除，不真正移除）
+        // 6. 删除任务的函数（软删除，不真正移除）
         function deleteTask(taskItem) {
             // 获取任务当前位置
             const startRect = taskItem.getBoundingClientRect();
@@ -393,10 +469,13 @@ n    <!-- JavaScript 代码 -->
                 completeBtn.style.display = 'none';
                 deleteBtn.style.display = 'none';
                 restoreBtn.style.display = 'inline-block';
+                
+                // ⭐ 重要：保存到 localStorage
+                saveTasks();
             }, 600);  // 动画时长600毫秒
         }
 
-        // 6. 恢复已删除任务的函数
+        // 7. 恢复已删除任务的函数
         function restoreTask(taskItem) {
             // 获取任务文本元素和按钮
             const taskText = taskItem.querySelector('.task-text');
@@ -415,9 +494,12 @@ n    <!-- JavaScript 代码 -->
 
             // 把恢复的任务移到列表顶部
             taskList.insertBefore(taskItem, taskList.firstChild);
+            
+            // ⭐ 重要：保存到 localStorage
+            saveTasks();
         }
 
-        // 7. 切换任务完成状态的函数
+        // 8. 切换任务完成状态的函数
         function toggleComplete(taskItem) {
             const taskText = taskItem.querySelector('.task-text');
             const completeBtn = taskItem.querySelector('.complete-btn');
@@ -431,6 +513,9 @@ n    <!-- JavaScript 代码 -->
                 
                 // 把任务移回列表顶部
                 taskList.insertBefore(taskItem, taskList.firstChild);
+                
+                // ⭐ 重要：保存到 localStorage
+                saveTasks();
             } else {
                 // 获取任务当前位置
                 const startRect = taskItem.getBoundingClientRect();
@@ -471,6 +556,9 @@ n    <!-- JavaScript 代码 -->
                     taskText.classList.add('completed');
                     taskItem.classList.add('completed-task');
                     completeBtn.textContent = '打开';
+                    
+                    // ⭐ 重要：保存到 localStorage
+                    saveTasks();
                 }, 600);  // 动画时长600毫秒
             }
         }
