@@ -3,26 +3,223 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vibe Coding</title>
+    <title>我的待办清单</title>
     <style>
-        body {
+        /* 全局样式 - 设置整体页面外观 */
+        * {
             margin: 0;
             padding: 0;
-            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: Arial, sans-serif;
         }
-        
+
+        /* 主容器 - 包含所有内容 */
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+        }
+
+        /* 页面标题 */
         h1 {
-            color: blue;
-            font-size: 2.5rem;
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 30px;
             text-align: center;
+            font-weight: 600;
+        }
+
+        /* 输入区域容器 */
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        /* 任务输入框 */
+        .task-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .task-input:focus {
+            border-color: #667eea;
+        }
+
+        /* 添加按钮 */
+        .add-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+        }
+
+        /* 任务列表容器 */
+        .task-list {
+            list-style: none;
+        }
+
+        /* 单个任务项 */
+        .task-item {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 任务文本 */
+        .task-text {
+            flex: 1;
+            color: #333;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* 按钮组容器 */
+        .task-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* 完成按钮 */
+        .complete-btn {
+            padding: 6px 14px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .complete-btn:hover {
+            background: #059669;
+        }
+
+        /* 删除按钮 */
+        .delete-btn {
+            padding: 6px 14px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+
+        /* 响应式设计 - 手机端适配 */
+        @media (max-width: 375px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-section {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .task-buttons {
+                width: 100%;
+                justify-content: flex-end;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Hello, Vibe Coding!</h1>
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 页面标题 -->
+        <h1>我的待办清单</h1>
+
+        <!-- 输入区域 -->
+        <div class="input-section">
+            <input type="text" class="task-input" placeholder="输入新任务...">
+            <button class="add-btn">添加</button>
+        </div>
+
+        <!-- 任务列表 -->
+        <ul class="task-list">
+            <!-- 示例任务 1 -->
+            <li class="task-item">
+                <span class="task-text">完成项目报告</span>
+                <div class="task-buttons">
+                    <button class="complete-btn">完成</button>
+                    <button class="delete-btn">删除</button>
+                </div>
+            </li>
+
+            <!-- 示例任务 2 -->
+            <li class="task-item">
+                <span class="task-text">买牛奶</span>
+                <div class="task-buttons">
+                    <button class="complete-btn">完成</button>
+                    <button class="delete-btn">删除</button>
+                </div>
+            </li>
+
+            <!-- 示例任务 3 -->
+            <li class="task-item">
+                <span class="task-text">给妈妈打电话</span>
+                <div class="task-buttons">
+                    <button class="complete-btn">完成</button>
+                    <button class="delete-btn">删除</button>
+                </div>
+            </li>
+        </ul>
+    </div>
 </body>
 </html>
