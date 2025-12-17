@@ -228,5 +228,58 @@
             </li>
         </ul>
     </div>
+n    <!-- JavaScript 代码 -->
+    <script>
+        // 1. 获取页面元素（通过 class 名称找到对应的 HTML 元素）
+        const taskInput = document.querySelector('.task-input');  // 输入框
+        const addBtn = document.querySelector('.add-btn');  // 添加按钮
+        const taskList = document.querySelector('.task-list');  // 任务列表容器
+
+        // 2. 给"添加"按钮绑定点击事件
+        addBtn.addEventListener('click', function() {
+            addTask();  // 点击按钮时，执行添加任务的函数
+        });
+
+        // 3. 支持按回车键添加任务（提升用户体验）
+        taskInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {  // 如果按下的是回车键
+                addTask();  // 执行添加任务的函数
+            }
+        });
+
+        // 4. 添加任务的核心函数
+        function addTask() {
+            // 获取输入框的内容，并去除前后空格
+            const taskText = taskInput.value.trim();
+
+            // 检查输入是否为空
+            if (taskText === '') {
+                alert('请输入任务内容！');  // 提示用户
+                return;  // 终止函数，不继续执行
+            }
+
+            // 创建新的任务项（li 元素）
+            const taskItem = document.createElement('li');
+            taskItem.className = 'task-item';  // 设置 CSS 类名
+
+            // 设置任务项的 HTML 内容
+            taskItem.innerHTML = `
+                <span class="task-text">${taskText}</span>
+                <div class="task-buttons">
+                    <button class="complete-btn">完成</button>
+                    <button class="delete-btn">删除</button>
+                </div>
+            `;
+
+            // 把新任务添加到任务列表中
+            taskList.appendChild(taskItem);
+
+            // 清空输入框
+            taskInput.value = '';
+
+            // 让输入框重新获得焦点，方便继续输入
+            taskInput.focus();
+        }
+    </script>
 </body>
 </html>
