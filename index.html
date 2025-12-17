@@ -235,19 +235,36 @@ n    <!-- JavaScript 代码 -->
         const addBtn = document.querySelector('.add-btn');  // 添加按钮
         const taskList = document.querySelector('.task-list');  // 任务列表容器
 
-        // 2. 给"添加"按钮绑定点击事件
+        // 2. 页面加载时，给已有的任务绑定删除事件
+        function bindExistingTasks() {
+            // 获取所有已存在的任务项
+            const existingTasks = document.querySelectorAll('.task-item');
+            
+            // 遍历每个任务，给删除按钮绑定点击事件
+            existingTasks.forEach(function(taskItem) {
+                const deleteBtn = taskItem.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function() {
+                    deleteTask(taskItem);  // 点击删除按钮时，删除这个任务
+                });
+            });
+        }
+
+        // 调用函数，给页面上已有的3条示例任务绑定删除功能
+        bindExistingTasks();
+
+        // 3. 给"添加"按钮绑定点击事件
         addBtn.addEventListener('click', function() {
             addTask();  // 点击按钮时，执行添加任务的函数
         });
 
-        // 3. 支持按回车键添加任务（提升用户体验）
+        // 4. 支持按回车键添加任务(提升用户体验)
         taskInput.addEventListener('keypress', function(event) {
             if (event.key === 'Enter') {  // 如果按下的是回车键
                 addTask();  // 执行添加任务的函数
             }
         });
 
-        // 4. 添加任务的核心函数
+        // 5. 添加任务的核心函数
         function addTask() {
             // 获取输入框的内容，并去除前后空格
             const taskText = taskInput.value.trim();
@@ -271,6 +288,12 @@ n    <!-- JavaScript 代码 -->
                 </div>
             `;
 
+            // 给新任务的"删除"按钮绑定点击事件
+            const deleteBtn = taskItem.querySelector('.delete-btn');
+            deleteBtn.addEventListener('click', function() {
+                deleteTask(taskItem);  // 点击删除按钮时，删除这个任务
+            });
+
             // 把新任务添加到任务列表中
             taskList.appendChild(taskItem);
 
@@ -279,6 +302,12 @@ n    <!-- JavaScript 代码 -->
 
             // 让输入框重新获得焦点，方便继续输入
             taskInput.focus();
+        }
+
+        // 6. 删除任务的函数
+        function deleteTask(taskItem) {
+            // 从任务列表中移除这个任务项
+            taskList.removeChild(taskItem);
         }
     </script>
 </body>
