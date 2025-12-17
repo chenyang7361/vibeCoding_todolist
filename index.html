@@ -115,6 +115,13 @@
             color: #e0e0e0;
             font-size: 15px;
             line-height: 1.5;
+            transition: all 0.3s;
+        }
+
+        /* 已完成的任务样式 */
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #888;
         }
 
         /* 按钮组容器 */
@@ -246,6 +253,12 @@ n    <!-- JavaScript 代码 -->
                 deleteBtn.addEventListener('click', function() {
                     deleteTask(taskItem);  // 点击删除按钮时，删除这个任务
                 });
+
+                // 给完成按钮绑定点击事件
+                const completeBtn = taskItem.querySelector('.complete-btn');
+                completeBtn.addEventListener('click', function() {
+                    toggleComplete(taskItem);  // 点击完成按钮时，切换完成状态
+                });
             });
         }
 
@@ -294,6 +307,12 @@ n    <!-- JavaScript 代码 -->
                 deleteTask(taskItem);  // 点击删除按钮时，删除这个任务
             });
 
+            // 给新任务的"完成"按钮绑定点击事件
+            const completeBtn = taskItem.querySelector('.complete-btn');
+            completeBtn.addEventListener('click', function() {
+                toggleComplete(taskItem);  // 点击完成按钮时，切换完成状态
+            });
+
             // 把新任务添加到任务列表中
             taskList.appendChild(taskItem);
 
@@ -308,6 +327,25 @@ n    <!-- JavaScript 代码 -->
         function deleteTask(taskItem) {
             // 从任务列表中移除这个任务项
             taskList.removeChild(taskItem);
+        }
+
+        // 7. 切换任务完成状态的函数
+        function toggleComplete(taskItem) {
+            // 获取任务文本元素
+            const taskText = taskItem.querySelector('.task-text');
+            // 获取完成按钮
+            const completeBtn = taskItem.querySelector('.complete-btn');
+
+            // 检查任务是否已完成（通过检查是否有 completed 类名）
+            if (taskText.classList.contains('completed')) {
+                // 如果已完成，则取消完成状态
+                taskText.classList.remove('completed');  // 移除完成样式
+                completeBtn.textContent = '完成';  // 按钮文字改回"完成"
+            } else {
+                // 如果未完成，则标记为已完成
+                taskText.classList.add('completed');  // 添加完成样式（删除线+灰色）
+                completeBtn.textContent = '取消';  // 按钮文字改为"取消"
+            }
         }
     </script>
 </body>
